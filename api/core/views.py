@@ -18,3 +18,13 @@ def word_count(request):
     s.is_valid(raise_exception=True)
     text = s.validated_data["text"]
     return Response({"characters":len(text), "words": len(text.split())})
+
+
+@api_view(["GET"])
+def reverse(request):
+    query = request.query_params["text"]
+    if len(query) != 0:
+        reversed_query = query[::-1]
+        return Response({"reversed_text":reversed_query})
+    else:
+        return Response(status=400)
