@@ -22,9 +22,17 @@ def word_count(request):
 
 @api_view(["GET"])
 def reverse(request):
-    query = request.query_params["text"]
-    if len(query) != 0:
-        reversed_query = query[::-1]
-        return Response({"reversed_text":reversed_query})
-    else:
-        return Response(status=400)
+
+    # query = request.query_params["text"]
+    # if len(query) != 0:
+    #     reversed_query = query[::-1]
+    #     return Response({"reversed_text":reversed_query})
+    # else:
+    #     return Response(status=400)
+
+
+    # // using text serializer
+    s = TextSerializer(data=request.query_params)
+    s.is_valid(raise_exception=True)
+    reversed_query = s.validated_data["text"][::-1]
+    return Response({"reversed_text":reversed_query})
