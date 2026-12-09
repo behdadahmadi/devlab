@@ -65,11 +65,33 @@ class InMemoryNoteRepository:
 
 _repo : NoteRepository | None = None
 
+
+def _build_repository() -> NoteRepository:
+    from django.conf import settings
+
+    if settings.NOTES_BACKEND == "mongo":
+        from pymongo import MongoClient
+        from .mongo_repository import MongoNoteRepository
+
+        client = MongoClient(
+            settings.MONGO_URI,
+            tz_aware=True,                   
+            serverSelectionTimeoutMS=3000,
+        )
+        repo = MongoNoteRepository(client[settings.MONGO_DB]["notes"])
+        repo.ensure_indexes()
+        return repo
+
+    return InMemoryNoteRepository()
+
+
 def get_repository() -> NoteRepository:
     global _repo
     if _repo is None:
-        _repo = InMemoryNoteRepository()
+        _repo = _build_repository()
     return _repo
+
+
 
 def set_repository(repo : NoteRepository) -> None:
     global _repo

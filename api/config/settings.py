@@ -9,23 +9,34 @@ https://docs.djangoproject.com/en/6.1/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/6.1/ref/settings/
 """
-
+import os
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+from dotenv import load_dotenv
+load_dotenv(BASE_DIR/".env")
 
 
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-+d$^j2hb_i+@4t52h^-^_moom2q+q7jbx4=!w24=j+*^p5g#g5"
+# # SECURITY WARNING: keep the secret key used in production secret!
+# SECRET_KEY = "django-insecure-+d$^j2hb_i+@4t52h^-^_moom2q+q7jbx4=!w24=j+*^p5g#g5"
 
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+# # SECURITY WARNING: don't run with debug turned on in production!
+# DEBUG = True
 
-ALLOWED_HOSTS = []
+# ALLOWED_HOSTS = []
+
+
+SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY","dev-insecure-key-change-me")
+DEBUG = os.environ.get("DJANGO_DEBUG","0") == "1" 
+ALLOWED_HOSTS = os.environ.get("DJANGO_ALLOWED_HOST","localhost,127.0.0.1").split(",")
+
+NOTES_BACKEND = os.environ.get("NOTES_BACKEND","memory")
+MONGO_URI = os.environ.get("MONGO_URI","mongodb://locallost:27017")
+MONGO_DB = os.environ.get("MONGO_DB","devlab")
 
 
 # Application definition
