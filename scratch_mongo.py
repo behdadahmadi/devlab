@@ -1,15 +1,20 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from pymongo import MongoClient
 
 client = MongoClient("mongodb://devlab:devlab-pass@localhost:27017/?authSource=admin")
-print(client.admin.command("ping"))                 # {'ok': 1.0} means connected
+print(client.admin.command("ping")) 
 
 notes = client["devlab"]["notes"]
 
-res = notes.insert_one({
-    "title": "From Python", "body": "", "tags": ["python"],
-    "created_at": datetime.now(timezone.utc),
-})
+res = notes.insert_one(
+    {
+        "title": "From Python",
+        "body": "",
+        "tags": ["python"],
+        "created_at": datetime.now(UTC),
+    }
+)
 print("inserted:", res.inserted_id, type(res.inserted_id))
 
 doc = notes.find_one({"_id": res.inserted_id})
