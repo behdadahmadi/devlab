@@ -7,7 +7,7 @@ from .repository import get_repository
 from .serializers import NoteInputSerializer
 
 
-#For return array of our notes
+# For return array of our notes
 class NoteListView(APIView):
     def get(self, request):
         tag = request.query_params.get("tag")
@@ -19,7 +19,8 @@ class NoteListView(APIView):
         note = get_repository().create(**s.validated_data)
         return Response(note, status=status.HTTP_201_CREATED)
 
-#For get,update and delete any note based on note_id
+
+# For get,update and delete any note based on note_id
 class NoteDetailView(APIView):
     def get(self, request, note_id):
         note = get_repository().get(note_id)

@@ -5,7 +5,7 @@ from pymongo import MongoClient
 from notes.mongo_repository import MongoNoteRepository
 from notes.repository import InMemoryNoteRepository
 
-#Test DB as devlab_test to not modify any data on the main database for our test
+# Test DB as devlab_test to not modify any data on the main database for our test
 TEST_DB = "devlab_test"
 
 
