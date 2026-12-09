@@ -1,3 +1,5 @@
+import os
+
 import pytest
 from django.conf import settings
 from pymongo import MongoClient
@@ -19,6 +21,8 @@ def repo(request):
     try:
         client.admin.command("ping")
     except Exception:
+        if os.environ.get("REQUIRE_MONGO") == "1":
+            raise
         pytest.skip("MongoDB not reachable")
     client.drop_database(TEST_DB)
     yield MongoNoteRepository(client[TEST_DB]["notes"])
