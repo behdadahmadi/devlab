@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -32,9 +32,8 @@ class MongoNoteRepository:
         self._col.create_index([("created_at", DESCENDING)])
 
     def create(self, title, body, tags):
-        doc = {"title": title, "body": body, "tags": tags,
-               "created_at": datetime.now(timezone.utc)}
-        self._col.insert_one(doc)          # pymongo adds the new "_id" into doc itself
+        doc = {"title": title, "body": body, "tags": tags, "created_at": datetime.now(UTC)}
+        self._col.insert_one(doc)  # pymongo adds the new "_id" into doc itself
         return _to_api(doc)
 
     def list_notes(self, tag=None):
@@ -52,7 +51,7 @@ class MongoNoteRepository:
         oid = _oid(note_id)
         if oid is None:
             return None
-        if not fields:                      # empty PATCH → {"$set": {}} would be an error in Mongo
+        if not fields:  # empty PATCH → {"$set": {}} would be an error in Mongo
             return self.get(note_id)
         doc = self._col.find_one_and_update(
             {"_id": oid}, {"$set": dict(fields)}, return_document=ReturnDocument.AFTER
