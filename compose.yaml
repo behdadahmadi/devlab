@@ -1,0 +1,29 @@
+services:
+  mongo:
+    image: mongo:8.0
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: devlab
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_PASSWORD:?set MONGO_PASSWORD in .env}
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.runCommand({ping: 1})"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: ./api                 
+    image: devlab-api:dev       
+    ports:
+      - "8000:8000"
+    environment:
+      NOTES_BACKEND: mongo
+      MONGO_URI: mongodb://devlab:${MONGO_PASSWORD}@mongo:27017/?authSource=admin
+      MONGO_DB: devlab
+    depends_on:
+      mongo:
+        condition: service_healthy  
+
+volumes:
+  mongo-data:
