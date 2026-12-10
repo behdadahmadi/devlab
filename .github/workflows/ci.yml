@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -53,6 +56,45 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: python -m pytest -v
 
+  
+  image:
+    needs: [lint, test-api]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: docker/setup-qemu-action@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Login to GHCR
+        if: github.event_name == 'push'
+        uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: $${{github.actor}}
+          password: ${{secrets.GITHUB_TOKEN}}
+      - name: Compute tags and labels
+        id: meta
+        uses: docker/metadata-action@v6
+        with:
+          images: ghcr.io/${{github.repository_owner}}/devlab-api
+          tags: |
+            type=sha
+            type=raw,value=latest,enable={{is_default_branch}}
+      - name: Build and push on main
+        uses: docker/build-push-action@v7
+        with:
+          context: ./api
+          platforms: linux/amd64, linux/arm64
+          push: ${{github.event_name == 'push'}}
+          tags: ${{steps.meta.outputs.tags}}
+          labels: ${{steps.meta.outputs.labels}}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+
+    
 
 
 
