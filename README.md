@@ -13,7 +13,7 @@ Django REST API backed by MongoDB.
 - [x] CI with GitHub Actions: lint (ruff) and tests against a real MongoDB service container on every pull request
 - [x] Docker image for the API (gunicorn, non-root user, `.dockerignore`)
 - [x] Multi-stage build, healthcheck and `docker compose` for local development
-- [ ] Image build and push to GitHub Container Registry from CI (multi-arch)
+- [x] Image build and push to GitHub Container Registry from CI (multi-arch)
 - [ ] Kubernetes deployment on Minikube: API + MongoDB (StatefulSet, PVC, Secrets, probes)
 - [ ] MCP server (RAG over ChromaDB) as a second containerized service
 - [ ] Continuous delivery with GitOps (Argo CD)
