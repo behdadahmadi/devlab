@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: devlab-api
+  namespace: devlab
+  labels:
+    app: devlab-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: devlab-api         
+  template:                    
+    metadata:
+      labels:
+        app: devlab-api       
+    spec:
+      containers:
+        - name: api
+          image: ghcr.io/behdadahmadi/devlab-api:sha-30f8b46    
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: DJANGO_ALLOWED_HOSTS
+              value: "localhost,127.0.0.1,devlab-api,devlab-api.devlab,devlab-api.devlab.svc.cluster.local"
