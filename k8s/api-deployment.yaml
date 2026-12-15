@@ -24,3 +24,10 @@ spec:
           env:
             - name: DJANGO_ALLOWED_HOSTS
               value: "localhost,127.0.0.1,devlab-api,devlab-api.devlab,devlab-api.devlab.svc.cluster.local"
+            - name: NOTES_BACKEND
+              value: mongo
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: mongo-credentials
+                  key: uri
